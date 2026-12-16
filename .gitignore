@@ -1,0 +1,6 @@
+# Fichiers produits par la compilation
+*.o
+echecs
+
+# Réglages d'éditeur
+.vscode/
