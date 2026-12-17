@@ -1,51 +1,52 @@
 #include "Position.h"
 
-// Constructeur 1
-Position::Position(int ligne, int colonne) 
-    : ligne(ligne), colonne(colonne) {
-    if (this->estValide()) {
-        this->coord = this->getPositionString();
-    } else {
-        this->coord = "";
-    }
-}
-
-// Constructeur 2
-Position::Position(const std::string& coord) 
-    : coord(coord) {
-    if (coord.size() == 2) {
-        auto [lig, col] = this->getPositionPair();
-        this->ligne = lig;
-        this->colonne = col;
-    } else {
-        this->ligne = -1;
+// Constructeur 1 : à partir de deux entiers
+Position::Position(int colonne, int ligne)
+    : colonne(colonne), ligne(ligne) {
+    if (!estValide()) {
         this->colonne = -1;
+        this->ligne = -1;
     }
 }
 
-std::string Position::toString() const {
-    return this->coord;
+// Constructeur 2 : à partir d'une chaîne comme "e4"
+Position::Position(const std::string& coord)
+    : colonne(-1), ligne(-1) {
+    if (coord.size() == 2) {
+        auto [col, lig] = convertir(coord);
+        colonne = col;
+        ligne = lig;
+        if (!estValide()) {
+            colonne = -1;
+            ligne = -1;
+        }
+    }
+}
+
+int Position::getColonne() const {
+    return colonne;
+}
+
+int Position::getLigne() const {
+    return ligne;
 }
 
 bool Position::estValide() const {
-    if((this->colonne <= 7) && (this->colonne >= 0) && (this->ligne <= 7) && (this->ligne >=0))
-        return true;
-    else
-        return false;
+    return colonne >= 0 && colonne <= 7 && ligne >= 0 && ligne <= 7;
 }
 
-// Convertit coord-> (ligne, colonne)
-std::pair<int, int> Position::getPositionPair() const {
-    int colonne = this->coord[0] - 'a';       // 'a'..'h' -> 0..7
-    int ligne = 8 - (this->coord[1] - '0');   // '8'..'1' -> 0..7
-    
-    return {ligne, colonne};
-}
-
-// Convertit (ligne, colonne) -> coord
-std::string Position::getPositionString() const {
-    char lettre = static_cast<char>('a' + this->colonne);
-    char chiffre  = static_cast<char>('0' + (8 - this->ligne));
-    
+std::string Position::toString() const {
+    if (!estValide()) {
+        return "??";
+    }
+    char lettre  = static_cast<char>('a' + colonne);   // 0 -> 'a', 4 -> 'e'
+    char chiffre = static_cast<char>('1' + ligne);     // 0 -> '1', 3 -> '4'
     return std::string{lettre, chiffre};
+}
+
+// "e4" -> (colonne 4, ligne 3)
+std::pair<int, int> Position::convertir(const std::string& coord) {
+    int col = coord[0] - 'a';   // 'a'..'h' -> 0..7
+    int lig = coord[1] - '1';   // '1'..'8' -> 0..7
+    return {col, lig};
 }
